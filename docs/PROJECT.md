@@ -1,26 +1,27 @@
-# Ninja Hangman — Visione e requisiti MVP
+# Ninja Hangman â€” Visione e requisiti MVP
 
-**Stato:** bozza iniziale da approvare  
+**Stato:** bozza iniziale; formato competitivo confermato, altre decisioni MVP ancora aperte  
 **Piattaforme:** Android e iOS  
 **Client:** C# / .NET MAUI  
-**Modalità MVP:** multiplayer in tempo reale  
-**Identità visiva:** mascotte ninja originale fornita dal proprietario del progetto
+**ModalitÃ  MVP:** multiplayer in tempo reale  
+**IdentitÃ  visiva:** mascotte ninja originale fornita dal proprietario del progetto
 
 ## Obiettivo
 Realizzare un gioco mobile multiplayer di parole, immediato da capire e con una direzione artistica cartoon riconoscibile. Due giocatori affrontano round alternati: ciascuno sceglie una parola che l'altro deve indovinare.
 
-## Modalità MVP
+## ModalitÃ  MVP
 - **Sfida con un amico:** creare una stanza e condividere un codice o link d'invito.
 - **Sfida casuale:** entrare in coda ed essere abbinati a un giocatore disponibile.
 - Le partite sono in tempo reale; le partite asincrone sono fuori scope.
 
-## Flusso di partita proposto
+## Flusso di partita
 1. Un giocatore crea o accetta una sfida.
 2. La partita attende entrambi i giocatori.
-3. A imposta una parola segreta; B la indovina.
-4. Il round termina quando la parola è indovinata o viene raggiunto il limite di errori.
-5. I ruoli si invertono.
-6. Il server determina e comunica il risultato finale.
+3. La partita comprende quattro round ordinari; in ogni round un giocatore imposta una parola segreta e l'altro prova a indovinarla.
+4. I ruoli si alternano: ciascun giocatore imposta due parole e prova a indovinarne due.
+5. Ogni round assegna un punto al giocatore che lo vince. Dopo quattro round, vince chi ha più punti, salvo parità 2-2.
+6. Sul 2-2 si attiva lo spareggio obbligatorio e non rifiutabile. Entrambi visualizzano «Chiedi spareggio»; la prima richiesta registrata stabilisce chi sceglie la parola, mentre l'altro deve indovinarla.
+7. Il vincitore dello spareggio vince la partita; il server determina e comunica il risultato finale.
 
 ## Regole da confermare
 - Lingue al lancio: italiano oppure italiano e inglese.
@@ -29,7 +30,6 @@ Realizzare un gioco mobile multiplayer di parole, immediato da capire e con una 
 - Timer assente oppure tempo per lettera/turno.
 - Trattamento di accenti, spazi, apostrofi, trattini e caratteri non alfabetici.
 - Parole offensive, nomi propri e parole improprie.
-- Punteggio e gestione del pareggio.
 - Abbandono, timeout e perdita connessione.
 - Se la parola può essere cambiata prima del round.
 
@@ -39,28 +39,24 @@ Realizzare un gioco mobile multiplayer di parole, immediato da capire e con una 
 - **FR-03 Tentativi:** una lettera valida per tentativo; lettere già provate non consumano tentativi.
 - **FR-04 Stato round:** mostrare slot parola, lettere provate, errori rimasti e stato partita.
 - **FR-05 Risultato round:** terminazione deterministica per vittoria o esaurimento errori.
-- **FR-06 Round alternati:** invertire i ruoli dopo il primo round.
+- **FR-06 Round alternati:** giocare quattro round ordinari alternando i ruoli; ciascun giocatore sceglie due parole e indovina le altre due.
 - **FR-07 Stato condiviso:** entrambi i client ricevono aggiornamenti e vedono lo stato autorevole.
 - **FR-08 Recupero:** dopo disconnessione temporanea, ricaricare lo stato senza duplicare mosse.
 - **FR-09 Autorizzazione:** leggere/modificare solo partite per cui l'utente è autorizzato.
+- **FR-10 Punteggio e spareggio:** assegnare un punto al vincitore di ciascun round ordinario. Dopo quattro round, il punteggio 2-2 attiva uno spareggio obbligatorio e non rifiutabile. Entrambi i client mostrano «Chiedi spareggio»; la prima richiesta registrata assegna al richiedente il ruolo di chi sceglie la parola, mentre l'altro la indovina. Il vincitore dello spareggio vince la partita. Se non c'è parità, vince chi ha più punti dopo i quattro round.
 
 ## Requisiti non funzionali
 - La parola segreta non viene inviata all'avversario prima della fine del round.
 - Il server valida le mosse, conta gli errori e determina il risultato.
+- Il server registra in modo autorevole l'ordine delle richieste di spareggio e assegna coerentemente i ruoli; richieste concorrenti non devono produrre assegnazioni divergenti.
 - Le richieste sono idempotenti o hanno un ID univoco per evitare duplicazioni.
 - Nessuna credenziale backend privata nel client.
 - Errori di rete comunicati in modo comprensibile.
 - UI adattabile a differenti schermi e aree sicure.
 - Motore testabile senza avviare MAUI né connettersi al backend.
 
-## Direzione visiva
-La reference della designer mostra un ninja stilizzato con rosso intenso, nero e bianco, forme semplici e contorni marcati. È il riferimento da rispettare, non un'autorizzazione a ridisegnare arbitrariamente il personaggio. Le animazioni avanzate richiederanno asset separati o pose/espressioni concordate con la designer.
-
-## Fuori scope MVP
-Chat libera, tornei, classifiche globali, negozio/valuta, molte mascotte, partite asincrone, social graph completo e bot.
-
 ## Criteri di uscita MVP
-- Due dispositivi completano entrambi i round.
+- Due dispositivi completano i quattro round ordinari e, in caso di 2-2, lo spareggio obbligatorio; il risultato della partita corrisponde al punteggio e all'esito dello spareggio.
 - Modalità amico e casuale funzionanti.
 - Tentativi invalidi/ripetuti non alterano lo stato.
 - Parola segreta non esposta all'avversario.
