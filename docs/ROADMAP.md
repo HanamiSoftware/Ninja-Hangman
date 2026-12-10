@@ -20,6 +20,7 @@ Nessun task di implementazione parte finché decisioni e criteri di accettazione
 - [ ] Definire stati round e transizioni valide.
 - [ ] Gestire lettera, duplicati, vittoria e sconfitta.
 - [ ] Specificare normalizzazione Unicode/accenti.
+- [x] Validare parole inappropriate con il dizionario italiano, bloccando l'avvio se non disponibile.
 - [ ] Test automatici per casi normali e limite.
 - [ ] Schermata essenziale per provare il round end-to-end.
 

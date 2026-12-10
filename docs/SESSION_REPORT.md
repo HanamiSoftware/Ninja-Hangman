@@ -1,4 +1,4 @@
-# Ninja Hangman — Report di sessione
+# Ninja Hangman - Report di sessione
 
 **Data:** 2026-10-26  
 **Sessione:** bootstrap progetto
@@ -20,13 +20,13 @@
 
 ## Rischi e note
 - Il repository è pubblico: non committare chiavi, token, certificati, provisioning profile o credenziali.
-- `LICENSE.txt` contiene i placeholder `[year]` e `[fullname]`; completarlo con i dati corretti prima di considerare definita la licenza.
 - Aggiungere gli asset della designer solo dopo aver chiarito diritti, sorgenti e varianti.
 - Il backend resta candidato, non una dipendenza acquisita.
 
 ## Prossimi passi
-1. Il proprietario conferma timer, errori massimi, lingue e policy parole.
-2. Eseguire una build pulita in Visual Studio e registrare avvisi/errori.
-3. Correggere licenza e convenzioni repository.
-4. Definire motore locale e casi di test.
-5. Iniziare M1 dopo approvazione dei criteri.
+1. Compilazione in Visual Studio riuscita per tutti e tre i progetti: `Ninja Hangman`, `Ninja Hangman.Droid` e `Ninja Hangman.iOS` (esito riferito dall'utente).
+2. Avviare l'app Android nell'emulatore e verificare il bootstrap.
+3. Il proprietario conferma timer, errori massimi, lingue e policy parole.
+4. Correggere licenza e convenzioni repository.
+5. Definire motore locale e casi di test.
+6. Iniziare M1 dopo approvazione dei criteri.

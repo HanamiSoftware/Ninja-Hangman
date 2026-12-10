@@ -1,0 +1,176 @@
+# Ninja Hangman — elenco iniziale di termini volgari/offensivi in italiano
+# Una voce per riga. Elenco iniziale non esaustivo: richiede revisione prima dell'uso in produzione.
+# Il validatore deve confrontare parole intere normalizzate, non sottostringhe.
+# Espressioni con spazi sono incluse come riferimento per una futura policy; il gioco M1
+# accetta solo parole alfabetiche, quindi queste voci non corrispondono direttamente a una singola parola.
+#
+# Volgarità e imprecazioni
+cazzo
+cazzi
+cazzata
+cazzate
+cazzone
+cazzoni
+cazzuta
+cazzuto
+cazzuti
+cazzute
+minchia
+minchiate
+minchione
+minchioni
+stronzo
+stronza
+stronzi
+stronze
+stronzata
+stronzate
+stronzissimo
+merda
+merde
+merdaccia
+merdoso
+merdosa
+merdosi
+merdose
+merdina
+culo
+culi
+culata
+culone
+culona
+rompicoglioni
+coglione
+cogliona
+coglioni
+coglionata
+coglionate
+testa di cazzo
+testa di minchia
+vaffanculo
+affanculo
+fanculo
+fottere
+fottersi
+fottiti
+fottuto
+fottuta
+fottuti
+fottute
+fottitore
+fottitrice
+bastardo
+bastarda
+bastardi
+bastarde
+bastardata
+bastardate
+bastardello
+bastardella
+puttana
+puttane
+puttaniere
+puttani
+puttanata
+puttanate
+troia
+troie
+troione
+troiata
+troiate
+zoccola
+zoccole
+mignotta
+mignotte
+bagascia
+bagasce
+fica
+fiche
+figa
+fighe
+figata
+figate
+figone
+figona
+fighetto
+fighetta
+fregna
+passera
+passerina
+uccello
+uccellone
+pisello
+pene
+cazzetto
+cazzettino
+pisciare
+piscione
+pisciata
+piscio
+piscialletto
+piscialetto
+sborra
+sborrare
+sborrata
+sborrone
+segaiolo
+segaiola
+sega
+seghe
+masturbarsi
+masturbazione
+cornuto
+cornuta
+cornuti
+cornute
+cornutazzo
+leccaculo
+leccaculi
+rompicazzo
+rompicazzi
+scassacazzo
+scassacazzi
+stracciacazzi
+rompiballe
+rottinculo
+frocio
+frocia
+froci
+froce
+finocchio
+finocchia
+finocchi
+finocchie
+ricchione
+ricchioni
+culattone
+culattoni
+cesso
+cessi
+schifo
+schifoso
+schifosa
+schifosi
+schifose
+idiota
+idioti
+imbecille
+imbecilli
+cretino
+cretina
+cretini
+cretine
+deficiente
+deficienti
+figlio di puttana
+figlia di puttana
+figli di puttana
+figlie di puttana
+figlio di troia
+figlia di troia
+pezzo di merda
+faccia di culo
+faccia da culo
+rompiscatole
+vaffan...
+# Fine elenco iniziale.

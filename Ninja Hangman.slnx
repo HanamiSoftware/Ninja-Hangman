@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+  </Folder>
   <Project Path="Ninja Hangman.Droid/Ninja Hangman.Droid.csproj">
     <Deploy />
   </Project>
@@ -6,4 +9,6 @@
     <Deploy />
   </Project>
   <Project Path="Ninja Hangman/Ninja Hangman.csproj" />
+  <Project Path="NinjaHangman.Domain.Tests/NinjaHangman.Domain.Tests.csproj" />
+  <Project Path="NinjaHangman.Domain/NinjaHangman.Domain.csproj" />
 </Solution>

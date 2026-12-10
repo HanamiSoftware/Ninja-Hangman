@@ -1,0 +1,175 @@
+{
+  "settings": {
+    "components": {
+      "code": true,
+      "binaries": false
+    },
+    "targetId": "net10.0",
+    "targetDisplayName": ".NETCoreApp,Version=v10.0"
+  },
+  "analysisStartTime": "2026-10-26T18:18:50.8938998Z",
+  "analysisEndTime": "2026-10-26T18:18:52.8802357Z",
+  "privacyModeHelpUrl": "https://go.microsoft.com/fwlink/?linkid=2270980",
+  "stats": {
+    "summary": {
+      "projects": 2,
+      "issues": 2,
+      "incidents": 2,
+      "effort": 2
+    },
+    "charts": {
+      "severity": {
+        "Mandatory": 1,
+        "Optional": 0,
+        "Potential": 1,
+        "Information": 0
+      },
+      "category": {
+        "NuGet": 1,
+        "Project": 1
+      }
+    }
+  },
+  "projects": [
+    {
+      "path": "D:\\Lavori\\Francesco Personale\\Progetti 2026\\Ninja Hangman\\Ninja Hangman\\Ninja Hangman.csproj",
+      "startingProject": true,
+      "issues": 0,
+      "storyPoints": 0,
+      "properties": {
+        "appName": "Ninja Hangman",
+        "projectKind": "ClassLibrary",
+        "frameworks": [
+          "net10.0"
+        ],
+        "languages": [
+          "C#"
+        ],
+        "tools": [
+          "MSBuild"
+        ],
+        "isSdkStyle": true,
+        "isTestProject": false,
+        "numberOfFiles": 4,
+        "numberOfCodeFiles": 4,
+        "linesTotal": 74,
+        "linesOfCode": 74,
+        "totalApiScanned": 0,
+        "minLinesOfCodeToChange": 0,
+        "maxLinesOfCodeToChange": 0
+      },
+      "ruleInstances": [],
+      "features": []
+    },
+    {
+      "path": "Ninja Hangman.Droid.csproj",
+      "startingProject": true,
+      "issues": 2,
+      "storyPoints": 2,
+      "properties": {
+        "appName": "Ninja Hangman.Droid",
+        "projectKind": "DotNetCoreApp",
+        "frameworks": [
+          "netcoreapp3.1-android"
+        ],
+        "languages": [
+          "C#"
+        ],
+        "tools": [
+          "MSBuild"
+        ],
+        "isSdkStyle": true,
+        "isTestProject": false,
+        "numberOfFiles": 3,
+        "numberOfCodeFiles": 3,
+        "linesTotal": 42,
+        "linesOfCode": 42,
+        "totalApiScanned": 0,
+        "minLinesOfCodeToChange": 0,
+        "maxLinesOfCodeToChange": 0
+      },
+      "ruleInstances": [
+        {
+          "incidentId": "b61e4c9b-6bc0-4c24-b0b7-cc32b4b2f717",
+          "ruleId": "NuGet.0002",
+          "projectPath": "Ninja Hangman.Droid.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "Microsoft.Extensions.Logging.Debug, 10.0.0\n\nRaccomandazione:\n\nRemove Microsoft.Extensions.Logging.Debug, and replace with new package Microsoft.Extensions.Logging.Debug 10.0.14",
+              "protected": "Microsoft.Extensions.Logging.Debug, 10.0.0\n\nRaccomandazione:\n\nRemove Microsoft.Extensions.Logging.Debug, and replace with new package Microsoft.Extensions.Logging.Debug 10.0.14"
+            },
+            "kind": "File",
+            "path": "Ninja Hangman.Droid.csproj",
+            "snippet": "Microsoft.Extensions.Logging.Debug, 10.0.0\n\nRaccomandazione:\n\nRemove Microsoft.Extensions.Logging.Debug, and replace with new package Microsoft.Extensions.Logging.Debug 10.0.14",
+            "protectedSnippet": "Microsoft.Extensions.Logging.Debug, 10.0.0\n\nRaccomandazione:\n\nRemove Microsoft.Extensions.Logging.Debug, and replace with new package Microsoft.Extensions.Logging.Debug 10.0.14",
+            "label": "Microsoft.Extensions.Logging.Debug 10.0.0",
+            "properties": {
+              "PackageId": "Microsoft.Extensions.Logging.Debug",
+              "PackageVersion": "10.0.0",
+              "PackageNewVersion": "10.0.14",
+              "PackageReplacements": null
+            }
+          }
+        },
+        {
+          "incidentId": "e21df67f-be8a-4b40-ac92-f72bf0e96447",
+          "ruleId": "Project.0002",
+          "projectPath": "Ninja Hangman.Droid.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "Framework di destinazione corrente: netcoreapp3.1-android\nFramework di destinazione consigliato: net10.0-android",
+              "protected": "Framework di destinazione corrente: netcoreapp3.1-android\nFramework di destinazione consigliato: net10.0-android"
+            },
+            "kind": "File",
+            "path": "Ninja Hangman.Droid.csproj",
+            "snippet": "Framework di destinazione corrente: netcoreapp3.1-android\nFramework di destinazione consigliato: net10.0-android",
+            "protectedSnippet": "Framework di destinazione corrente: netcoreapp3.1-android\nFramework di destinazione consigliato: net10.0-android",
+            "properties": {
+              "CurrentTargetFramework": "netcoreapp3.1-android",
+              "RecommendedTargetFramework": "net10.0-android"
+            }
+          }
+        }
+      ],
+      "features": []
+    }
+  ],
+  "rules": {
+    "NuGet.0002": {
+      "id": "NuGet.0002",
+      "isFeature": false,
+      "description": "Per il framework di destinazione selezionato \u00E8 consigliato l\u0027aggiornamento del pacchetto NuGet.\n\n\u00C8 consigliabile che i pacchetti .NET standard abbiano versioni corrispondenti alla versione di .NET a cui \u00E8 destinato il progetto.\n\nAlcuni altri pacchetti sono anche noti per funzionare meglio con i framework di destinazione selezionati.",
+      "label": "\u00C8 consigliabile eseguire l\u0027aggiornamento del pacchetto NuGet",
+      "severity": "Potential",
+      "effort": 1,
+      "links": [
+        {
+          "url": "https://go.microsoft.com/fwlink/?linkid=2262530",
+          "isCustom": false
+        }
+      ]
+    },
+    "Project.0002": {
+      "id": "Project.0002",
+      "isFeature": false,
+      "description": "Il framework di destinazione del progetto devono essere sostituiti con il nuovo framework di destinazione selezionato per questo aggiornamento.\n\nDurante l\u0027aggiornamento, il framework di destinazione verr\u00E0 modificato in base alla piattaforma corrispondente, se applicabile. In alcuni casi il progetto avr\u00E0 pi\u00F9 framework di destinazione dopo l\u0027aggiornamento se prima usava funzionalit\u00E0 che ora dispongono di piattaforme proprie nelle versioni moderne di .NET Framework (Windows, iOS, Android e cos\u00EC via).",
+      "label": "\u00C8 necessario modificare i framework di destinazione del progetto",
+      "severity": "Mandatory",
+      "effort": 1,
+      "links": [
+        {
+          "title": "Panoramica del trasferimento da .NET Framework a .NET",
+          "url": "https://go.microsoft.com/fwlink/?linkid=2265227",
+          "isCustom": false
+        },
+        {
+          "title": "SDK di progetto .NET",
+          "url": "https://go.microsoft.com/fwlink/?linkid=2265226",
+          "isCustom": false
+        }
+      ]
+    }
+  }
+}

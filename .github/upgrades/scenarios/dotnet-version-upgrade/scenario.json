@@ -1,0 +1,14 @@
+{
+  "scenarioId": "dotnet-version-upgrade",
+  "operationId": "44e3c3f2-d2eb-47f9-82fe-6e6225d94317",
+  "description": "Upgrade .NET projects to newer .NET versions, including guidance on current release status, support lifecycle (LTS/STS), and recommended upgrade targets.",
+  "startTime": "2026-10-26T18:18:29.6578113Z",
+  "lastUpdateTime": "2026-10-26T18:20:46.8139511Z",
+  "properties": {
+    "UpgradeTargetFramework": "net10.0",
+    "taskStates": {
+      "01-android-target-fix": "InProgress"
+    }
+  },
+  "folderPath": ""
+}

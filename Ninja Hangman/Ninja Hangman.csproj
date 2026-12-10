@@ -30,6 +30,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\NinjaHangman.Domain\NinjaHangman.Domain.csproj" />
+		<TrimmerRootAssembly Include="NinjaHangman.Domain" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
 	</ItemGroup>
