@@ -23,14 +23,18 @@ Realizzare un gioco mobile multiplayer di parole, immediato da capire e con una 
 6. Sul 2-2 si attiva lo spareggio obbligatorio e non rifiutabile. Entrambi visualizzano «Chiedi spareggio»; la prima richiesta registrata stabilisce chi sceglie la parola, mentre l'altro deve indovinarla.
 7. Il vincitore dello spareggio vince la partita; il server determina e comunica il risultato finale.
 
-## Regole da confermare
+## Modalità Single Player
+La modalità locale Single Player usa un pattern prodotto dal Domain e non espone la parola segreta mentre la partita è attiva. Le parole valide hanno almeno quattro lettere secondo i limiti del Domain. La prima e l'ultima lettera sono visibili fin dall'inizio; le vocali nascoste sono mostrate come `+` e le consonanti nascoste come `-`. Una lettera indovinata rivela tutte le sue occorrenze, preservando gli accenti e la grafia originale. Una lettera già visibile non può essere richiesta nuovamente. Sei errori concludono la partita con una sconfitta; il timer è di tre minuti. Alla conclusione, per vittoria, errori o scadenza, la parola completa viene mostrata.
+
+Queste regole riguardano esclusivamente la modalità Single Player e non modificano le regole della partita competitiva D-008/D-009.
+
+## Regole ancora da confermare
 - Lingue al lancio: italiano oppure italiano e inglese.
 - Lunghezza minima/massima della parola.
 - Numero massimo di errori per round.
-- Timer assente oppure tempo per lettera/turno.
 - Trattamento di accenti, spazi, apostrofi, trattini e caratteri non alfabetici.
 - Parole offensive, nomi propri e parole improprie.
-- Abbandono, timeout e perdita connessione.
+- Gestione della disconnessione e riconnessione.
 - Se la parola può essere cambiata prima del round.
 
 ## Requisiti funzionali MVP
@@ -38,16 +42,19 @@ Realizzare un gioco mobile multiplayer di parole, immediato da capire e con una 
 - **FR-02 Creazione parola:** il giocatore imposta la parola; il server applica la validazione autorevole.
 - **FR-03 Tentativi:** una lettera valida per tentativo; lettere già provate non consumano tentativi.
 - **FR-04 Stato round:** mostrare slot parola, lettere provate, errori rimasti e stato partita.
-- **FR-05 Risultato round:** terminazione deterministica per vittoria o esaurimento errori.
+- **FR-05 Risultato round:** terminazione deterministica per vittoria, esaurimento errori o scadenza del timer; la scadenza senza parola indovinata assegna il round al Setter. Dopo che il risultato è registrato definitivamente dal server, entrambi i giocatori vedono la parola segreta del round concluso. La resa o l'abbandono non costituiscono un risultato del round interrotto e non ne attivano la rivelazione.
 - **FR-06 Round alternati:** giocare quattro round ordinari alternando i ruoli; ciascun giocatore sceglie due parole e indovina le altre due.
 - **FR-07 Stato condiviso:** entrambi i client ricevono aggiornamenti e vedono lo stato autorevole.
 - **FR-08 Recupero:** dopo disconnessione temporanea, ricaricare lo stato senza duplicare mosse.
 - **FR-09 Autorizzazione:** leggere/modificare solo partite per cui l'utente è autorizzato.
 - **FR-10 Punteggio e spareggio:** assegnare un punto al vincitore di ciascun round ordinario. Dopo quattro round, il punteggio 2-2 attiva uno spareggio obbligatorio e non rifiutabile. Entrambi i client mostrano «Chiedi spareggio»; la prima richiesta registrata assegna al richiedente il ruolo di chi sceglie la parola, mentre l'altro la indovina. Il vincitore dello spareggio vince la partita. Se non c'è parità, vince chi ha più punti dopo i quattro round.
+- **FR-11 Timer round:** ogni round dura 3 minuti, inclusi gli spareggi. Il timer parte quando il Guesser può iniziare a giocare e si azzera per ogni nuovo round. Se scade senza che il Guesser abbia indovinato, il round termina, il Guesser perde e il punto va al Setter; dopo la registrazione definitiva del risultato, la parola viene rivelata a entrambi e la partita prosegue normalmente se non è terminata.
+- **FR-12 Resa e abbandono:** la resa («Mi Arrendo») o l'abbandono di un giocatore determinano la sua sconfitta immediata nell'intera partita e la vittoria dell'avversario, non soltanto nel round corrente. Non assegnano punto né registrano risultato per il round interrotto; i risultati e punteggi precedenti restano invariati.
 
 ## Requisiti non funzionali
-- La parola segreta non viene inviata all'avversario prima della fine del round.
+- La parola segreta non viene inviata in alcuna vista di partita attiva. Dopo la registrazione definitiva di un risultato di round, viene rivelata a entrambi i giocatori nella vista conclusiva; resa/abbandono non generano un risultato del round interrotto e non ne rivelano la parola.
 - Il server valida le mosse, conta gli errori e determina il risultato.
+- Il server è autorevole sulla scadenza del timer; il countdown mostrato dal client è indicativo e non determina l'esito.
 - Il server registra in modo autorevole l'ordine delle richieste di spareggio e assegna coerentemente i ruoli; richieste concorrenti non devono produrre assegnazioni divergenti.
 - Le richieste sono idempotenti o hanno un ID univoco per evitare duplicazioni.
 - Nessuna credenziale backend privata nel client.
@@ -60,7 +67,7 @@ Realizzare un gioco mobile multiplayer di parole, immediato da capire e con una 
 - Modalità amico e casuale funzionanti.
 - Tentativi invalidi/ripetuti non alterano lo stato.
 - Parola segreta non esposta all'avversario.
-- Riconnessione e abbandono hanno esiti definiti.
+- Ogni round, incluso lo spareggio, termina dopo al massimo 3 minuti se il Guesser non ha indovinato; il timer riparte da zero a ogni round. Il timeout assegna il punto al Setter e, solo dopo la registrazione definitiva del risultato, entrambi vedono la parola nella vista conclusiva. Resa e abbandono concludono l'intera partita a sfavore del giocatore interessato senza risultato/punto per il round interrotto e preservando risultati e punteggi precedenti. Il server decide autorevolmente scadenza e registrazione; il client mostra il countdown e recupera lo stato senza duplicare mosse.
 - Test automatici del motore e dei flussi server passano.
 - Verifica su Android e iOS reali.
 - Sicurezza e autorizzazioni verificate prima di invitare utenti esterni.

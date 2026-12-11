@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\docs\italian-profanity.txt" Link="italian-profanity.txt" LogicalName="NinjaHangman.Domain.italian-profanity.txt" />
+    <EmbeddedResource Include="words.txt" LogicalName="NinjaHangman.Domain.words.txt" />
   </ItemGroup>
 
 </Project>

@@ -30,11 +30,6 @@ public sealed class AttemptedLetters
 
 	private static string Normalize(string letter)
 	{
-		if (string.IsNullOrWhiteSpace(letter) || letter.Length != 1)
-		{
-			return string.Empty;
-		}
-
-		return WordValidator.NormalizeForComparison(letter);
+		return WordValidator.NormalizeLetterForComparison(letter);
 	}
 }

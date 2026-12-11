@@ -1,11 +1,23 @@
+using System.Globalization;
+
 namespace NinjaHangman.Domain;
 
 public sealed class Round
 {
 	private const int MaxErrorsPerRound = 6;
 	private readonly HashSet<char> _revealedLetters = new();
+	private readonly HashSet<string> _revealedLetterValues = new(StringComparer.Ordinal);
+	private readonly HashSet<int> _initiallyVisiblePositions = new();
+	private readonly AttemptedLetters _attemptedLetters;
+	private RoundEndReason? _endReason;
+	private readonly bool _usesClassicPattern;
 
 	public Round(string secretWord, IWordProfanityValidator? profanityValidator = null, int roundNumber = 1)
+		: this(secretWord, profanityValidator, roundNumber, false)
+	{
+	}
+
+	internal Round(string secretWord, IWordProfanityValidator? profanityValidator, int roundNumber, bool useClassicPattern)
 	{
 		if (string.IsNullOrWhiteSpace(secretWord))
 		{
@@ -30,15 +42,28 @@ public sealed class Round
 		}
 
 		SecretWord = new SecretWord(secretWord);
-		AttemptedLetters = new AttemptedLetters();
+		_attemptedLetters = new AttemptedLetters();
 		RemainingErrors = MaxErrorsPerRound;
 		State = RoundState.InProgress;
 		RoundNumber = roundNumber;
+		_usesClassicPattern = useClassicPattern;
+
+		if (_usesClassicPattern)
+		{
+			var textElements = GetTextElements(SecretWord.OriginalWord);
+			_initiallyVisiblePositions.Add(0);
+			_initiallyVisiblePositions.Add(textElements.Count - 1);
+			if (IsWordSolved())
+			{
+				State = RoundState.Won;
+				_endReason = RoundEndReason.GuessedWord;
+			}
+		}
 	}
 
-	public SecretWord SecretWord { get; }
+	internal SecretWord SecretWord { get; }
 
-	public AttemptedLetters AttemptedLetters { get; }
+	public IReadOnlyCollection<string> AttemptedLetters => _attemptedLetters.Values;
 
 	public int RemainingErrors { get; private set; }
 
@@ -46,42 +71,65 @@ public sealed class Round
 
 	public IReadOnlyCollection<char> RevealedLetters => _revealedLetters.ToList().AsReadOnly();
 
+	internal string DisplayPattern
+	{
+		get
+		{
+			var pattern = new System.Text.StringBuilder();
+			var textElements = GetTextElements(SecretWord.OriginalWord);
+			for (var index = 0; index < textElements.Count; index++)
+			{
+				var textElement = textElements[index];
+				var normalizedLetter = WordValidator.NormalizeLetterForComparison(textElement);
+				if (_revealedLetterValues.Contains(normalizedLetter))
+				{
+					pattern.Append(textElement.ToLowerInvariant());
+				}
+				else if (_initiallyVisiblePositions.Contains(index))
+				{
+					pattern.Append(textElement);
+				}
+				else
+				{
+					pattern.Append(IsVowel(normalizedLetter) ? '+' : '-');
+				}
+			}
+
+			return pattern.ToString();
+		}
+	}
+
 	public bool IsCompleted => State == RoundState.Won || State == RoundState.Lost || State == RoundState.Completed;
 
 	public int RoundNumber { get; private set; }
 
-	public GuessResult Guess(string letter)
+	internal GuessResult Guess(string letter)
 	{
 		if (State == RoundState.Won || State == RoundState.Lost || State == RoundState.Completed)
 		{
 			return new GuessResult(GuessOutcome.RoundAlreadyCompleted, false, true, RemainingErrors, letter, "Round is already completed.");
 		}
 
-		if (string.IsNullOrWhiteSpace(letter) || letter.Length != 1)
-		{
-			return new GuessResult(GuessOutcome.InvalidInput, false, false, RemainingErrors, letter, "A single letter is required.");
-		}
-
-		var normalizedLetter = WordValidator.NormalizeForComparison(letter);
+		var normalizedLetter = WordValidator.NormalizeLetterForComparison(letter);
 		if (string.IsNullOrEmpty(normalizedLetter))
 		{
 			return new GuessResult(GuessOutcome.InvalidInput, false, false, RemainingErrors, letter, "Only alphabetic letters are allowed.");
 		}
 
-		if (AttemptedLetters.Contains(normalizedLetter))
+		if (_attemptedLetters.Contains(normalizedLetter))
 		{
 			return new GuessResult(GuessOutcome.RepeatedAttempt, false, false, RemainingErrors, normalizedLetter, "Letter was already attempted.");
 		}
-
-		AttemptedLetters.TryAdd(normalizedLetter);
+		_attemptedLetters.TryAdd(normalizedLetter);
 
 		if (SecretWord.ContainsLetter(normalizedLetter))
 		{
-			_revealedLetters.Add(normalizedLetter[0]);
+			RevealLetter(normalizedLetter);
 
 			if (IsWordSolved())
 			{
 				State = RoundState.Won;
+				_endReason = RoundEndReason.GuessedWord;
 				return new GuessResult(GuessOutcome.Correct, true, true, RemainingErrors, normalizedLetter, null);
 			}
 
@@ -92,17 +140,35 @@ public sealed class Round
 		if (RemainingErrors <= 0)
 		{
 			State = RoundState.Lost;
+			_endReason = RoundEndReason.ErrorsExhausted;
 			return new GuessResult(GuessOutcome.Incorrect, false, true, RemainingErrors, normalizedLetter, null);
 		}
 
 		return new GuessResult(GuessOutcome.Incorrect, false, false, RemainingErrors, normalizedLetter, null);
 	}
 
-	public RoundResult FinishRound()
+	internal void Expire()
+	{
+		if (State == RoundState.InProgress)
+		{
+			State = RoundState.Lost;
+			_endReason = RoundEndReason.TimedOut;
+		}
+	}
+
+	internal void Abort()
 	{
 		if (State == RoundState.InProgress)
 		{
 			State = RoundState.Completed;
+		}
+	}
+
+	internal RoundResult FinishRound()
+	{
+		if (State is not (RoundState.Won or RoundState.Lost))
+		{
+			throw new InvalidOperationException("Only a round with a result can be completed.");
 		}
 
 		var outcome = State == RoundState.Won ? RoundOutcome.Won : RoundOutcome.Lost;
@@ -112,14 +178,38 @@ public sealed class Round
 			SecretWord.OriginalWord,
 			SecretWord.NormalizedWord,
 			MaxErrorsPerRound - RemainingErrors,
-			true);
+			true)
+		{
+			CompletionReason = _endReason ?? throw new InvalidOperationException("The round completion reason is missing.")
+		};
 	}
 
 	private bool IsWordSolved()
 	{
-		var normalizedWord = SecretWord.NormalizedWord;
-		var revealedSet = new HashSet<char>(_revealedLetters);
-		var secretLetters = normalizedWord.Distinct().ToHashSet();
-		return secretLetters.SetEquals(revealedSet);
+		var textElements = GetTextElements(SecretWord.OriginalWord);
+		return textElements.Select((textElement, index) =>
+			_initiallyVisiblePositions.Contains(index)
+			|| _revealedLetterValues.Contains(WordValidator.NormalizeLetterForComparison(textElement)))
+			.All(isVisible => isVisible);
+	}
+
+	private void RevealLetter(string normalizedLetter)
+	{
+		_revealedLetterValues.Add(normalizedLetter);
+		_revealedLetters.Add(normalizedLetter[0]);
+	}
+
+	private static bool IsVowel(string normalizedLetter) => normalizedLetter is "a" or "e" or "i" or "o" or "u";
+
+	private static List<string> GetTextElements(string word)
+	{
+		var textElements = new List<string>();
+		var enumerator = StringInfo.GetTextElementEnumerator(word);
+		while (enumerator.MoveNext())
+		{
+			textElements.Add(enumerator.GetTextElement());
+		}
+
+		return textElements;
 	}
 }

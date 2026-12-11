@@ -21,15 +21,15 @@ public static class WordValidator
 		}
 
 		var decomposed = value.Normalize(NormalizationForm.FormD);
-		foreach (var ch in decomposed)
+		foreach (var rune in decomposed.EnumerateRunes())
 		{
-			var category = CharUnicodeInfo.GetUnicodeCategory(ch);
+			var category = Rune.GetUnicodeCategory(rune);
 			if (category == UnicodeCategory.NonSpacingMark)
 			{
 				continue;
 			}
 
-			if (!char.IsLetter(ch))
+			if (!Rune.IsLetter(rune))
 			{
 				return new ValidationResult(ValidationStatus.InvalidCharacters, value, "Only alphabetic letters are allowed.");
 			}
@@ -48,20 +48,44 @@ public static class WordValidator
 		var decomposed = value.Normalize(NormalizationForm.FormD);
 		var builder = new StringBuilder();
 
-		foreach (var ch in decomposed)
+		foreach (var rune in decomposed.EnumerateRunes())
 		{
-			var category = CharUnicodeInfo.GetUnicodeCategory(ch);
+			var category = Rune.GetUnicodeCategory(rune);
 			if (category == UnicodeCategory.NonSpacingMark)
 			{
 				continue;
 			}
 
-			if (char.IsLetter(ch))
+			if (Rune.IsLetter(rune))
 			{
-				builder.Append(char.ToLowerInvariant(ch));
+				builder.Append(Rune.ToLowerInvariant(rune).ToString());
 			}
 		}
 
 		return builder.ToString();
+	}
+
+	public static string NormalizeLetterForComparison(string? value)
+	{
+		if (string.IsNullOrEmpty(value))
+		{
+			return string.Empty;
+		}
+
+		var textElements = StringInfo.GetTextElementEnumerator(value);
+		if (!textElements.MoveNext())
+		{
+			return string.Empty;
+		}
+
+		var textElement = textElements.GetTextElement();
+		if (textElements.MoveNext())
+		{
+			return string.Empty;
+		}
+
+		var normalized = NormalizeForComparison(textElement);
+		var runes = normalized.EnumerateRunes().ToArray();
+		return runes.Length == 1 && Rune.IsLetter(runes[0]) ? normalized : string.Empty;
 	}
 }

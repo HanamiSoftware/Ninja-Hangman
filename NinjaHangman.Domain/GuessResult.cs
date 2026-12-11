@@ -7,7 +7,8 @@ public enum GuessOutcome
 	RepeatedAttempt,
 	InvalidInput,
 	RoundAlreadyCompleted,
-	RoundNotStarted
+	RoundNotStarted,
+	RoundTimedOut
 }
 
 public sealed record GuessResult(
