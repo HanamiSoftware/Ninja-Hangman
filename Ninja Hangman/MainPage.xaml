@@ -39,12 +39,15 @@
                     x:Name="ErrorsLabel"
                     FontSize="18"
                     HorizontalOptions="Center" />
-                <FlexLayout
-                    x:Name="KeyboardLayout"
-                    Direction="Row"
-                    Wrap="Wrap"
-                    JustifyContent="Center"
-                    AlignItems="Center" />
+                <Entry
+                    x:Name="GuessEntry"
+                    Placeholder="Tocca qui e inserisci una lettera"
+                    Keyboard="Text"
+                    IsSpellCheckEnabled="False"
+                    IsTextPredictionEnabled="False"
+                    ReturnType="Done"
+                    TextChanged="OnGuessTextChanged"
+                    HorizontalOptions="Fill" />
                 <Label
                     x:Name="ResultLabel"
                     IsVisible="False"

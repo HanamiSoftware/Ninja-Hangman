@@ -6,12 +6,12 @@ namespace Ninja_Hangman;
 public partial class MainPage : ContentPage
 {
     private const string WordListResourceName = "NinjaHangman.Domain.words.txt";
-    private const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
     private readonly FileWordProfanityValidator _profanityValidator = new();
     private readonly IDispatcherTimer _countdownTimer;
     private IReadOnlyList<string>? _words;
     private SinglePlayerGame? _game;
+    private bool _isProcessingGuess;
 
     public MainPage()
     {
@@ -19,25 +19,6 @@ public partial class MainPage : ContentPage
         _countdownTimer = Dispatcher.CreateTimer();
         _countdownTimer.Interval = TimeSpan.FromMilliseconds(250);
         _countdownTimer.Tick += OnCountdownTick;
-        CreateKeyboard();
-    }
-
-    private void CreateKeyboard()
-    {
-        foreach (var letter in Alphabet)
-        {
-            var button = new Button
-            {
-                Text = letter.ToString(),
-                FontSize = 16,
-                Padding = 0,
-                WidthRequest = 42,
-                HeightRequest = 48,
-                Margin = new Thickness(3)
-            };
-            button.Clicked += OnLetterClicked;
-            KeyboardLayout.Children.Add(button);
-        }
     }
 
     private void OnStartGameClicked(object? sender, EventArgs e)
@@ -48,7 +29,9 @@ public partial class MainPage : ContentPage
             var secretWord = _words[Random.Shared.Next(_words.Count)];
             _game = new SinglePlayerGame(secretWord, _profanityValidator);
 
-            StatusLabel.Text = "Indovina la parola scegliendo una lettera.";
+            StatusLabel.Text = "Indovina la parola inserendo una lettera.";
+            GuessEntry.Text = string.Empty;
+            GuessEntry.IsEnabled = true;
             GamePanel.IsVisible = true;
             StartButton.IsVisible = false;
             RestartButton.IsVisible = false;
@@ -105,24 +88,47 @@ public partial class MainPage : ContentPage
             : throw new InvalidDataException("The embedded word list contains no playable words.");
     }
 
-    private void OnLetterClicked(object? sender, EventArgs e)
+    private void OnGuessTextChanged(object? sender, TextChangedEventArgs e)
     {
-        if (_game is null || sender is not Button button)
+        if (_isProcessingGuess || string.IsNullOrEmpty(e.NewTextValue))
         {
             return;
         }
 
-        var guess = _game.Guess(button.Text);
-        StatusLabel.Text = guess.Outcome switch
+        _isProcessingGuess = true;
+        try
         {
-            GuessOutcome.Correct => $"La lettera {button.Text} è presente.",
-            GuessOutcome.Incorrect => $"La lettera {button.Text} non è presente.",
-            GuessOutcome.RoundTimedOut => "Tempo scaduto.",
-            GuessOutcome.InvalidInput => guess.ErrorMessage ?? "Lettera non valida.",
-            _ => StatusLabel.Text
-        };
+            var enteredText = e.NewTextValue;
+            GuessEntry.Text = string.Empty;
 
-        RenderGame();
+            if (_game is null || _game.State != RoundState.InProgress)
+            {
+                RenderGame();
+                return;
+            }
+
+            var guess = _game.Guess(enteredText);
+            var letter = guess.Letter ?? enteredText;
+            StatusLabel.Text = guess.Outcome switch
+            {
+                GuessOutcome.Correct => $"La lettera {letter} e presente.",
+                GuessOutcome.Incorrect => $"La lettera {letter} non e presente.",
+                GuessOutcome.RepeatedAttempt => $"La lettera {letter} e gia stata provata.",
+                GuessOutcome.RoundTimedOut => "Tempo scaduto.",
+                GuessOutcome.InvalidInput => guess.ErrorMessage ?? "Inserisci una sola lettera.",
+                _ => StatusLabel.Text
+            };
+
+            RenderGame();
+            if (_game.State == RoundState.InProgress)
+            {
+                GuessEntry.Focus();
+            }
+        }
+        finally
+        {
+            _isProcessingGuess = false;
+        }
     }
 
     private void OnCountdownTick(object? sender, EventArgs e)
@@ -154,13 +160,8 @@ public partial class MainPage : ContentPage
         var remainingSeconds = Math.Max(0, (int)Math.Ceiling(_game.TimeRemaining.TotalSeconds));
         TimerLabel.Text = TimeSpan.FromSeconds(remainingSeconds).ToString(@"mm\:ss", CultureInfo.InvariantCulture);
 
-        var attemptedLetters = _game.AttemptedLetters.ToHashSet(StringComparer.Ordinal);
         var isInProgress = _game.State == RoundState.InProgress;
-        foreach (var button in KeyboardLayout.Children.OfType<Button>())
-        {
-            var normalizedLetter = WordValidator.NormalizeLetterForComparison(button.Text);
-            button.IsEnabled = isInProgress && !attemptedLetters.Contains(normalizedLetter);
-        }
+        GuessEntry.IsEnabled = isInProgress;
 
         if (isInProgress)
         {
@@ -168,6 +169,7 @@ public partial class MainPage : ContentPage
         }
 
         _countdownTimer.Stop();
+        GuessEntry.Unfocus();
         ResultLabel.Text = _game.State == RoundState.Won
             ? $"Hai vinto! La parola era {_game.CompletedWord}."
             : _game.RemainingErrors == 0

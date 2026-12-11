@@ -1,0 +1,28 @@
+{
+  "project": "Ninja Hangman",
+  "status": "approved visual concepts; preview export",
+  "assets": [
+    {
+      "file": "screen_victory.png",
+      "dimensions_px": [
+        1086,
+        1448
+      ],
+      "color_mode": "RGB",
+      "alpha_channel": false,
+      "role": "full-screen illustrated background",
+      "notes": "Keep UI text and buttons as native MAUI controls layered above the artwork."
+    },
+    {
+      "file": "screen_defeat.png",
+      "dimensions_px": [
+        1086,
+        1448
+      ],
+      "color_mode": "RGB",
+      "alpha_channel": false,
+      "role": "full-screen illustrated background",
+      "notes": "Keep UI text and buttons as native MAUI controls layered above the artwork."
+    }
+  ]
+}
