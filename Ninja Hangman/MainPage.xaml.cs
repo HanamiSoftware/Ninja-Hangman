@@ -16,10 +16,23 @@ public partial class MainPage : ContentPage
     public MainPage()
     {
         InitializeComponent();
+#if ANDROID
+        GuessEntry.HandlerChanged += OnGuessEntryHandlerChanged;
+#endif
         _countdownTimer = Dispatcher.CreateTimer();
         _countdownTimer.Interval = TimeSpan.FromMilliseconds(250);
         _countdownTimer.Tick += OnCountdownTick;
     }
+
+#if ANDROID
+    private void OnGuessEntryHandlerChanged(object? sender, EventArgs e)
+    {
+        if (GuessEntry.Handler?.PlatformView is Android.Widget.EditText nativeEntry)
+        {
+            nativeEntry.InputType = Android.Text.InputTypes.ClassText | Android.Text.InputTypes.TextFlagNoSuggestions;
+        }
+    }
+#endif
 
     private void OnStartGameClicked(object? sender, EventArgs e)
     {
@@ -32,6 +45,8 @@ public partial class MainPage : ContentPage
             StatusLabel.Text = "Indovina la parola inserendo una lettera.";
             GuessEntry.Text = string.Empty;
             GuessEntry.IsEnabled = true;
+            ResultArtwork.Source = null;
+            ResultArtwork.IsVisible = false;
             GamePanel.IsVisible = true;
             StartButton.IsVisible = false;
             RestartButton.IsVisible = false;
@@ -88,7 +103,7 @@ public partial class MainPage : ContentPage
             : throw new InvalidDataException("The embedded word list contains no playable words.");
     }
 
-    private void OnGuessTextChanged(object? sender, TextChangedEventArgs e)
+    private async void OnGuessTextChanged(object? sender, TextChangedEventArgs e)
     {
         if (_isProcessingGuess || string.IsNullOrEmpty(e.NewTextValue))
         {
@@ -99,7 +114,12 @@ public partial class MainPage : ContentPage
         try
         {
             var enteredText = e.NewTextValue;
-            GuessEntry.Text = string.Empty;
+            var normalizedLetter = WordValidator.NormalizeLetterForComparison(enteredText);
+            if (string.IsNullOrEmpty(normalizedLetter))
+            {
+                StatusLabel.Text = "Inserisci una sola lettera.";
+                return;
+            }
 
             if (_game is null || _game.State != RoundState.InProgress)
             {
@@ -120,18 +140,25 @@ public partial class MainPage : ContentPage
             };
 
             RenderGame();
-            if (_game.State == RoundState.InProgress)
+            if (_game.State != RoundState.InProgress)
             {
-                GuessEntry.Focus();
+                await GuessEntry.HideSoftInputAsync(CancellationToken.None);
+                GuessEntry.Unfocus();
             }
         }
         finally
         {
+            GuessEntry.Text = string.Empty;
+            if (_game?.State == RoundState.InProgress)
+            {
+                GuessEntry.Focus();
+            }
+
             _isProcessingGuess = false;
         }
     }
 
-    private void OnCountdownTick(object? sender, EventArgs e)
+    private async void OnCountdownTick(object? sender, EventArgs e)
     {
         if (_game is null || _game.State != RoundState.InProgress)
         {
@@ -145,6 +172,8 @@ public partial class MainPage : ContentPage
         if (_game.State != RoundState.InProgress)
         {
             _countdownTimer.Stop();
+            await GuessEntry.HideSoftInputAsync(CancellationToken.None);
+            GuessEntry.Unfocus();
         }
     }
 
@@ -169,7 +198,10 @@ public partial class MainPage : ContentPage
         }
 
         _countdownTimer.Stop();
-        GuessEntry.Unfocus();
+        ResultArtwork.Source = _game.State == RoundState.Won
+            ? "screen_victory.png"
+            : "screen_defeat.png";
+        ResultArtwork.IsVisible = true;
         ResultLabel.Text = _game.State == RoundState.Won
             ? $"Hai vinto! La parola era {_game.CompletedWord}."
             : _game.RemainingErrors == 0

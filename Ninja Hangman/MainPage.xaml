@@ -43,11 +43,19 @@
                     x:Name="GuessEntry"
                     Placeholder="Tocca qui e inserisci una lettera"
                     Keyboard="Text"
+                    MaxLength="1"
                     IsSpellCheckEnabled="False"
                     IsTextPredictionEnabled="False"
                     ReturnType="Done"
                     TextChanged="OnGuessTextChanged"
                     HorizontalOptions="Fill" />
+                <Image
+                    x:Name="ResultArtwork"
+                    IsVisible="False"
+                    Aspect="AspectFit"
+                    HeightRequest="420"
+                    HorizontalOptions="Center"
+                    SemanticProperties.Description="Illustrazione del risultato della partita" />
                 <Label
                     x:Name="ResultLabel"
                     IsVisible="False"
