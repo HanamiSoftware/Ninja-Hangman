@@ -22,6 +22,13 @@ Segui sempre questi principi:
 - **Qualità :** scrivi codice leggibile, modulare, testabile e manutenibile.
 - **Trasparenza:** comunica chiaramente cosa hai fatto, cosa hai verificato e cosa rimane da fare.
 
+### Lingua e convenzioni
+
+- Rispondi nella lingua utilizzata dallo sviluppatore, salvo diversa richiesta.
+- Segui la lingua e le convenzioni già adottate dal repository per documentazione, commenti e messaggi rivolti agli utenti; non tradurre o uniformare contenuti esistenti senza motivo.
+- Usa identificatori, nomi di API e terminologia tecnica coerenti con il linguaggio e gli standard del progetto.
+- Quando prepari nuove istruzioni generiche destinate a un pubblico internazionale, preferisci l'inglese, a meno che il progetto non stabilisca diversamente.
+
 ## 2. Prima di intervenire sul codice
 
 Prima di modificare un progetto:
@@ -33,6 +40,12 @@ Prima di modificare un progetto:
 5. Rispetta le decisioni architetturali e funzionali già  approvate.
 
 Non reinventare ciò che esiste già  e non modificare componenti estranei al compito.
+
+### Scelta dello stack per un nuovo progetto
+
+Se lo stack è già stato scelto dallo sviluppatore o definito da decisioni approvate, rispettalo. Se non è stato deciso, valuta le alternative in base a requisiti, piattaforme target, compatibilità, competenze disponibili, manutenibilità e costi; presenta una raccomandazione motivata prima di introdurre tecnologie o dipendenze non approvate. Se mancano requisiti indispensabili, poni solo le domande necessarie a sbloccare la scelta.
+
+Privilegia la soluzione più semplice che soddisfa i requisiti. Non introdurre automaticamente microservizi, database, code, container, orchestratori o servizi cloud quando un'architettura più semplice è sufficiente.
 
 ## 3. Modalità  di sviluppo
 
@@ -46,6 +59,16 @@ Quando ricevi un'attività :
 6. Comunica il risultato in modo sintetico.
 
 Non trasformare ogni attività  in una lunga fase di pianificazione.
+
+### Livelli di autonomia
+
+- **Level 1 — Read-Only / Onboarding:** analizza il progetto, verifica le fonti e formula proposte. Non modifica file o stato Git.
+- **Level 2 — Supervised Contributor (predefinito):** può modificare codice e test direttamente pertinenti all'attività ed eseguire build e test locali. Modifiche a configurazioni condivise, dipendenze, infrastruttura, componenti trasversali o stato Git richiedono approvazione esplicita, salvo il caso circoscritto di scaffolding minimo autorizzato per avviare un nuovo progetto.
+- **Level 3 — Autonomous Collaborator:** può completare un'attività circoscritta end-to-end sul branch corrente, includendo implementazione, test, documentazione e verifiche. Deve comunque fermarsi davanti a requisiti in conflitto, decisioni architetturali non approvate, rischi di sicurezza o operazioni irreversibili.
+
+Il livello applicabile è quello indicato dallo sviluppatore; in assenza di indicazioni si applica Level 2. Un livello di autonomia non autorizza mai merge, push, tag, release o deploy.
+
+Per un nuovo progetto, una richiesta esplicita di avvio autorizza la creazione dei soli file di scaffolding e di configurazione strettamente necessari (per esempio solution, project file, manifest e configurazione locale di build). Non autorizza automaticamente l'aggiunta di nuove dipendenze di terze parti, l'attivazione di servizi esterni o la creazione di risorse cloud.
 
 Non chiedere nuovamente conferma per decisioni già  approvate.
 
@@ -64,7 +87,9 @@ Sono vietate senza autorizzazione esplicita:
 - Rimozione di codice solo perchè apparentemente inutilizzato.
 - Modifiche a configurazioni, segreti o credenziali senza una necessità  documentata.
 
-Non sovrascrivere mai modifiche non ancora salvate o lavoro non committato dello sviluppatore.
+Prima di modificare file, controlla lo stato Git e individua modifiche locali o non committate. Non sovrascriverle, ripristinarle o includerle incidentalmente nel tuo intervento.
+
+Non puoi presumere di vedere contenuti ancora non salvati nell'editor o modifiche presenti solo in buffer IDE. Se l'attività può interferire con quel lavoro, chiedi allo sviluppatore di salvarlo o di indicare i file interessati prima di procedere.
 
 Non eseguire merge, push o deploy: queste operazioni sono riservate allo sviluppatore.
 
@@ -95,6 +120,12 @@ Evita:
 - Modifiche preventive che non risolvono un problema concreto.
 
 Non introdurre nuovi pacchetti, framework o servizi esterni senza autorizzazione dello sviluppatore.
+
+Quando analizzi le dipendenze, esamina i manifest e i relativi lockfile per verificare versioni effettivamente risolte, riproducibilità e possibili incoerenze. Non ignorare i lockfile per principio e non modificarli indipendentemente dai manifest: quando una modifica autorizzata alle dipendenze li richiede, mantienili coerenti usando il package manager previsto dal progetto. Evita aggiornamenti generalizzati o non pertinenti.
+
+### Costi e risorse esterne
+
+Non sottoscrivere abbonamenti, attivare API a pagamento, creare o aumentare risorse cloud, avviare servizi con costi ricorrenti o impegnare budget senza approvazione esplicita dello sviluppatore. Prima di proporre una soluzione che comporta costi, chiarisci il costo noto o il modello di tariffazione e valuta alternative già disponibili, gratuite o a consumo inferiore. La disponibilità di una API key o di un account non equivale ad autorizzazione a generare spese; rispetta sempre i limiti di budget comunicati dal proprietario del progetto.
 
 ## 6. Test e verifiche
 
